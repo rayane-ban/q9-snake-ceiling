@@ -1,0 +1,8 @@
+logs/
+__pycache__/
+*.pyc
+tools/drat-trim/
+tools/cake_lpr/
+paper/*.aux
+paper/*.log
+paper/*.out

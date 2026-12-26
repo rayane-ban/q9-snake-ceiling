@@ -1,0 +1,14 @@
+k3_j1_r6_K3-3-3-3-3-3_e0q0t0 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k3_j1_r6_K3-3-3-3-3-3_e0q0t0: 0 cuts sound and present
+k3_j2_r3_K3-3-3_e0q0t0 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k3_j2_r3_K3-3-3_e0q0t0: 0 cuts sound and present
+k4_j2_r3_K2-3-4_e0q0t0 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k4_j2_r3_K2-3-4_e0q0t0: 0 cuts sound and present
+k5_j2_r3_K2-2-5_e0q0t0 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k5_j2_r3_K2-2-5_e0q0t0: 0 cuts sound and present
+k6_j3_r3_K2-3-6_e0q0t1 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k6_j3_r3_K2-3-6_e0q0t1: 0 cuts sound and present
+k7_j1_r3_K1-1-7_e0q0t0 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k7_j1_r3_K1-1-7_e0q0t0: 0 cuts sound and present
+k7_j1_r7_K3-3-3-3-3-3-7_e0q0t4 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k7_j1_r7_K3-3-3-3-3-3-7_e0q0t4: 0 cuts sound and present
+k7_j3_r3_K2-2-7_e0q0t1 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k7_j3_r3_K2-2-7_e0q0t1: 1 cuts sound and present
+k7_j3_r3_K3-3-7_e0q0t2 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k7_j3_r3_K3-3-7_e0q0t2: 0 cuts sound and present
+k8_j2_r3_K1-2-8_e0q0t1 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k8_j2_r3_K1-2-8_e0q0t1: 0 cuts sound and present
+k8_j3_r3_K2-3-8_e0q0t2 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k8_j3_r3_K2-3-8_e0q0t2: 27 cuts sound and present
+k9_j1_r3_K2-2-9_e0q1t1 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k9_j1_r3_K2-2-9_e0q1t1: 0 cuts sound and present
+k9_j3_r3_K2-2-9_e0q0t2 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k9_j3_r3_K2-2-9_e0q0t2: 0 cuts sound and present
+k9_j3_r3_K3-3-9_e0q0t3 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT | cuts: k9_j3_r3_K3-3-9_e0q0t3: 216 cuts sound and present

@@ -1,0 +1,203 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{Q_9}
+
+\title{Snakes in the 9-cube have at most 236 edges}
+\author{Rayane}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A snake in the hypercube $Q_n$ is an induced path, and a coil is an induced cycle. We prove that every snake in $Q_9$
+has at most $236$ edges and that every coil in $Q_9$ has length at most $238$, improving the previous upper bounds of
+$240$ and $242$. The proof is computer assisted. Each vertex outside the snake gets a local profile; exact counting
+identities and local rules turn the existence of a long snake into a linear program over the numbers of vertices of
+each profile. Every local rule is a statement about a ball of radius $4$ and is proved by a SAT solver, and the linear
+program is shown to be infeasible by an exact integer Farkas certificate. All $779$ SAT proofs are checked by
+\texttt{drat-trim}, \texttt{lrat-check} and the formally verified checker \texttt{cake\_lpr}; every rule is encoded twice by
+separately written programs; and the certificates are checked by two separately written exact checkers. The bound is
+not formalized in a proof assistant.
+\end{abstract}
+
+\section{Introduction}
+Let $s(n)$ be the largest number of edges of a snake (induced path) in $Q_n$ and $c(n)$ the largest length of a coil
+(induced cycle). The values are known for $n\le 8$; in particular $s(8)=98$ and $c(8)=96$. In dimension $9$ the best
+known snake has $191$ edges and the best known coil has length $192$ \cite{orland}. Upper bounds have a long history
+\cite{danzerklee,douglas,deimer,solovjeva}; recent work brought the snake bound in $Q_9$ to $248$ \cite{hashimoto}, then
+$247$ and, by a profile-counting linear program checked in Lean, to $240$ \cite{fairfaxball}. The same author announces an
+audited but not formalized bound of $239$ \cite{fairfaxball}. For coils, the best bound listed by the Leaps in Bounds
+registry is $242$ \cite{lib}.
+
+\begin{theorem}\label{thm:main}
+Every snake in $\Q$ has at most $238$ vertices, so $s(9)\le 236$.
+\end{theorem}
+
+\begin{corollary}\label{cor:coil}
+Every coil in $\Q$ has length at most $238$, so $c(9)\le 238$. The same holds for symmetric coils.
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:coil}]
+Let $C$ be a coil with $L$ vertices and let $v\in C$. The two cycle neighbours of $v$ are both adjacent to $v$, so they have
+the same parity and are not adjacent. Hence $C\setminus\{v\}$ induces a path with $L-1$ vertices, and
+Theorem~\ref{thm:main} gives $L-1\le 238$. Since $Q_9$ is bipartite, $L$ is even, so $L\le 238$.
+\end{proof}
+
+The method is the profile-counting linear program used for the $240$ bound, rebuilt from scratch, with two changes: the
+local rules are all proved by SAT with checked proofs, and new \emph{capacity rules} bound how many neighbours from a
+given set of profiles a vertex of a given profile can have. The parity rule of \cite{fairfaxball} is not used. The method,
+as developed here, does not reach $235$.
+
+\section{Profiles and the linear program}
+Fix a snake with vertex set $S$, $|S|=s$, and let $T=V(\Q)\setminus S$, so $|T|=512-s$. For $x\in T$ let
+$r$ be the number of $T$-neighbours of $x$; $K$ the multiset of their $T$-degrees; $e$ the number of snake endpoints
+adjacent to $x$; $q$ the number of $4$-cycles (squares) through $x$ whose other three corners lie in $S$; and $t$ the
+number of squares through $x$ all of whose corners lie in $T$. The \emph{profile} of $x$ is $(r,K,e,q,t)$. For a profile
+$p$ let $x_p$ be the number of vertices of $T$ with profile $p$.
+
+\begin{lemma}[local facts]\label{lem:local}
+For $x\in T$ with profile $(r,K,e,q,t)$, writing $h$ for the number of $T$-neighbours of $T$-degree at least $2$:
+\begin{enumerate}
+\item $2q = 2(9-r) - e - r(10-r) + \sum K - 2t$.
+\item For a $T$-neighbour $y=x+i$ of $T$-degree $k$, the number $l$ of all-$T$ squares containing $xy$ satisfies
+$\max(0,r+k-10)\le l\le \min(h-1,k-1)$ for $k>1$ and $l=0$ for $k=1$; these numbers sum to $2t$, and $t\le\binom h2$.
+\item $q\le 8-r$ for $r\le 8$, and $q=0$ for $r=9$.
+\item $e\le 2$ if $s$ is odd and $e\le 1$ if $s$ is even.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Sum the $T$-degrees of the $T$-neighbours of $x$: $\sum K = r + 2t + M_T$, where $M_T$ counts pairs
+$\{i,d\}$, $i$ a $T$-direction and $d$ an $S$-direction of $x$, with $x+i+d\in T$. Summing over the $9-r$ $S$-neighbours of
+$x$ their numbers of $S$-neighbours other than $x$ gives $2(9-r)-e = 2q+M_S$, where $M_S$ counts the same pairs with
+$x+i+d\in S$. Since $M_T+M_S=r(9-r)$, eliminating $M_T,M_S$ gives (1).
+(2) $x$ has $r-1$ $T$-directions other than $i$ and $y$ has $k-1$; both sets lie among the $8$ directions other than $i$,
+so they share at least $r+k-10$. A shared direction $d$ makes $x+d$ a $T$-neighbour of $x$ of $T$-degree at least $2$
+and $y+d$ a $T$-neighbour of $y$ other than $x$, which gives the upper bounds. Each all-$T$ square at $x$ contains two
+edges at $x$, and is fixed by them.
+(3) On the $S$-directions of $x$, join $d,d'$ when $x+d+d'\in S$. A cycle in this graph would give a cycle in $S$, so it
+is a forest on $9-r$ vertices with $q$ edges.
+(4) The two endpoints have the same parity exactly when $s$ is odd; a vertex adjacent to both has the other parity.
+\end{proof}
+
+\begin{lemma}[global identities]\label{lem:global}
+\begin{align*}
+\textstyle\sum_x 1 &= 512-s, & \textstyle\sum_x r &= 4606-16s, & \textstyle\sum_x e &= 16,\\
+\textstyle\sum_x q &= s-2, & \textstyle\sum_x \big((r-2)(r-3)-t\big) &= 3076-12s,
+\end{align*}
+sums over $x\in T$; and for $T$-degrees $a<b$, the number of $T$-edges between degree $a$ and degree $b$ counted from
+either end agrees.
+\end{lemma}
+\begin{proof}
+There are $9s-2(s-1)=7s+2$ edges between $S$ and $T$, so the $T$-degrees sum to $9(512-s)-(7s+2)$. Each endpoint has $8$
+neighbours in $T$. Each three consecutive snake vertices span one square whose fourth corner is in $T$, and every square
+with three corners in $S$ arises in this way. For the last identity, count the $4608$ squares of $\Q$ by their corners in
+$S$: $s-2$ squares have three, none has four, $8(s-1)-2(s-2)$ have two adjacent ones, and counting vertex--square
+incidences ($36$ per vertex) and squares gives the number with two opposite $S$ corners as $28s-4600+F$, where $F$ is
+the number of all-$T$ squares. Then $\sum_x\binom{9-r}{2}=57s-9202+2F$ and $\sum_x t=4F$; since
+$(r-2)(r-3)=2\binom{9-r}2+12r-66$, the identity follows. The last statement counts each edge twice.
+\end{proof}
+
+The variables $x_p\ge 0$ range over all profiles allowed by Lemma~\ref{lem:local} ($31{,}454$ profiles for even $s$ and
+$40{,}436$ for odd $s$, after the removal in Lemma~\ref{lem:sat}(a)), and Lemma~\ref{lem:global} gives linear equalities.
+
+\section{Local rules proved by SAT}
+All rules below are statements about the ball of radius $4$ around a vertex, with the induced-path conditions on $S$
+and at most two endpoints. The SAT encodings add two kinds of clauses lazily: a set of ball vertices spanning at least as
+many edges as vertices cannot lie in $S$, and no whole component of $S$ lies within distance $3$ of the centre (such a
+component has at most $130$ vertices). Each added clause is re-checked by a separate program.
+
+\begin{lemma}\label{lem:sat}
+Let $s>130$.
+\begin{enumerate}
+\item[(a)] Six profiles cannot occur: $(0,\emptyset,2,8,0)$, $(1,\{1\},0,4,0)$, $(1,\{1\},2,3,0)$, $(2,\{1,1\},0,0,0)$,
+$(2,\{1,2\},1,0,0)$, $(2,\{2,2\},0,0,1)$.
+\item[(b)] (endpoint rule) At most two vertices have $(r,e,q,t)=(2,0,1,0)$.
+\item[(c)] (owner rule) Call $x$ with $(r,e,q,t)\in\{(2,0,1,1),(2,1,0,1)\}$ an owner, and the far corner $c$ of its
+all-$T$ square its corner. Corners have $T$-degree at least $7$, and at a corner $c$ with $n_d$ neighbours of $T$-degree
+$d$, $2U+Z\le n_2+n_3+n_4$ and $U+Z\le t(c)$, where $U,Z$ count owners of the two kinds at $c$.
+\item[(d)] (star rules) For listed pairs of a $T$-degree $k$ and a profile $p$, a vertex of $T$-degree $k$ has at most
+$c(k,p)$ neighbours of profile $p$.
+\item[(e)] (capacity rules) For listed profiles $h$ of $T$-degree $k$ and sets $P$ of profiles, a vertex of profile $h$
+has at most $c(h,P)$ neighbours with profile in $P$.
+\end{enumerate}
+\end{lemma}
+Each rule is the UNSAT answer for its violation at $c+1$. Rule (b) follows from two SAT lemmas: such a vertex has an
+endpoint at the corner opposite its two $T$-directions, and an endpoint is that corner for at most one such vertex.
+Rules (d) and (e) give linear rows by counting edges from both ends:
+$\sum_{p\in P} n_k(p)\,x_p \le \sum_{r(h)=k} c(h,P)\,x_h$, where a profile $h$ without a computed capacity uses the trivial
+count of its neighbours whose degree occurs in $P$. Rules (a)--(c) replace the corresponding rules of
+\cite{fairfaxball}, which here are re-proved by SAT rather than used as given.
+
+\section{Proof of Theorem~\ref{thm:main}}
+A snake with more than $238$ vertices contains one with exactly $238$, so it suffices to rule out $s=238$. With the rows
+of Lemmas~\ref{lem:global} and \ref{lem:sat}, using $17$ star rules and $19$ capacity rules ($501$ capacities below the
+trivial count), the linear program has no solution with $x\ge 0$: integer multipliers $y$, nonnegative on the
+inequalities, satisfy $y^\top A\ge 999$ on every one of the $31{,}454$ profile columns and $y^\top b=-28{,}423{,}996<0$.
+The same argument with fewer rules refutes $s=241,240,239$ (Table~\ref{tab}).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ccccc}
+\toprule
+bound on $s(9)$ & refuted $s$ & profiles & star / capacity rules & capacities \\
+\midrule
+239 & 241 & 40{,}436 & 9 / 0 & -- \\
+238 & 240 & 31{,}454 & 9 / 4 & 32 \\
+237 & 239 & 40{,}436 & 17 / 16 & 182 \\
+236 & 238 & 31{,}454 & 17 / 19 & 501 \\
+\bottomrule
+\end{tabular}
+\caption{The four bounds and the rules each one uses.}\label{tab}
+\end{table}
+
+\section{Verification}
+\begin{itemize}
+\item Every SAT claim (the $42$ lemma claims of Lemma~\ref{lem:sat}(a)--(c), $22$ star claims and $715$ capacity claims)
+has a DRUP proof, converted to LRAT by \texttt{drat-trim} and checked by \texttt{lrat-check} and by \texttt{cake\_lpr}, whose
+correctness is proved in CakeML \cite{cakelpr}.
+\item Every lazily added clause is checked to be sound and present in the formula.
+\item Every rule was encoded a second time by separately written code and found UNSAT again.
+\item Each Farkas certificate is checked in exact integer arithmetic by two separately written programs (Python and
+JavaScript), each rebuilding the profile set and rows from the rule list.
+\item No rule is violated by any of $224{,}025$ actual snakes of lengths $186$--$191$ in $\Q$.
+\end{itemize}
+What is not checked: the correspondence between the SAT encodings and the statements of Lemma~\ref{lem:sat}, and
+between the code that builds the linear program and Lemmas~\ref{lem:local} and \ref{lem:global}, rests on the two
+independent implementations and the tests above, not on a formal proof. The result has not been formalized in Lean.
+
+\section*{Data availability}
+All code, rule sets, formulas, proofs, certificates, logs and a script that re-runs every check are at
+\url{https://github.com/rayane-ban/q9-snake-ceiling}.
+
+\section*{Acknowledgements}
+The searches, encodings, checks and the drafting of this note were carried out with the assistance of an AI system
+(Claude, by Anthropic), directed by the author.
+
+\begin{thebibliography}{9}
+\bibitem{danzerklee} L.~Danzer and V.~Klee, Lengths of snakes in boxes, \emph{J. Combin. Theory} 2 (1967) 258--265.
+\bibitem{douglas} R.~J.~Douglas, Upper bounds on the length of circuits of even spread in the $d$-cube,
+\emph{J. Combin. Theory} 7 (1969) 206--214.
+\bibitem{deimer} K.~Deimer, A new upper bound for the length of snakes, \emph{Combinatorica} 5 (1985) 109--120.
+\bibitem{solovjeva} F.~I.~Solov'jeva, An upper bound for the length of a cycle in an $n$-dimensional unit cube,
+\emph{Metody Diskret. Analiz.} 45 (1987) 71--76.
+\bibitem{orland} P.~Orland et al., New snake-in-the-box records via snakepit surgery and learned construction,
+arXiv:2607.15270 (2026).
+\bibitem{hashimoto} K.~Hashimoto, Complement-shell inequalities, coupled Terwilliger semidefinite hierarchies, and
+closed-form upper bounds for snakes and coils in hypercubes, Zenodo preprint, doi:10.5281/zenodo.24916160 (2026).
+\bibitem{fairfaxball} J.~Fairfax-Ball, Snakes in the nine-dimensional hypercube: upper bounds 240 (Lean-certified) and
+239 (audited), \url{https://github.com/jfairfaxball-348/snake-in-a-box} (2026).
+\bibitem{lib} Leaps in Bounds, Coil-in-the-box $c(9)$, \url{https://leapsinbounds.org/constants/coil-in-the-box-9/},
+retrieved 2026-12-26.
+\bibitem{cakelpr} Y.~K.~Tan, M.~J.~H.~Heule and M.~O.~Myreen, Verified propagation redundancy and compositional UNSAT
+checking in CakeML, \emph{Int. J. Softw. Tools Technol. Transfer} 25 (2023) 167--184.
+\end{thebibliography}
+\end{document}

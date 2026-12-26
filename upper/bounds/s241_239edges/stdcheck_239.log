@@ -1,0 +1,10 @@
+k3_j2_r3_K3-3-3_e0q0t0 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT
+k4_j2_r3_K2-3-4_e0q0t0 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT
+k5_j2_r3_K2-2-5_e0q0t0 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT
+k6_j3_r3_K2-3-6_e0q0t1 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT
+k7_j1_r7_K3-3-3-3-3-3-7_e0q0t4 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT
+k7_j3_r3_K2-2-7_e0q0t1 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT
+k7_j3_r3_K3-3-7_e0q0t2 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT
+k8_j2_r3_K1-2-8_e0q0t1 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT
+k8_j3_r3_K2-3-8_e0q0t2 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT
+k9_j3_r3_K2-2-9_e0q0t2 | drat-trim: s VERIFIED | lrat-check: c VERIFIED | cake_lpr: s VERIFIED UNSAT

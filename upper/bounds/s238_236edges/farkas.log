@@ -1,0 +1,4 @@
+dual LP: Optimization terminated successfully. (HiGHS Status 7: Optimal) objective b.y = -28.424252048656854
+exact (scale 10000): profiles 31454, min y.A over profiles = -4, y.b = -284384, columns negative: 11
+exact (scale 1000000): profiles 31454, min y.A over profiles = 999, y.b = -28423996, columns negative: 0
+CERTIFICATE VALID: no snake with 238 vertices
