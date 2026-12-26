@@ -72,7 +72,7 @@ says what the rule says.
 ```bash
 bash tools/build_tools.sh        # drat-trim, lrat-check, cake_lpr at the pinned commits
 bash verify_all.sh lp            # exact certificates, both checkers (seconds)
-bash verify_all.sh snakes        # rules against the 224,025 snakes (minutes)
+bash verify_all.sh snakes        # rules against the 224,025 snakes (more than 30 minutes)
 bash verify_all.sh certs         # all SAT proofs, three checkers each (many hours; the largest needs ~1 GB of disk)
 ```
 
