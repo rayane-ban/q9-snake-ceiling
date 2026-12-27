@@ -102,7 +102,7 @@ The searches, encodings and checks were run with the help of an AI assistant (Cl
 ## Licence
 
 Code (scripts, encoders, checkers): MIT, see `LICENSE`. Paper, write-up, data, CNF formulas, proofs and
-certificates: CC BY 4.0, see `LICENSE-CC-BY-4.0.md`.
+certificates: CC BY 4.0, see `licenses/CC-BY-4.0.md`.
 
 ## Citation
 
