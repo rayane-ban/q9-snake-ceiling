@@ -27,12 +27,14 @@ stars = [('X0', 'Star73227001'), ('X1', 'Star53225000'), ('X2', 'Star83128001'),
          ('X4', 'Star93229002'), ('X5', 'Star73117000')]
 
 out = []
-out.append('import Q9.Rows')
+out.append('module\n')
+out.append('public import Q9.Rows')
 for c in certs:
-    out.append(f'import Q9.Cert.{c}')
+    out.append(f'public import Q9.Cert.{c}')
 for r in range(1, 10):
-    out.append(f'import Q9.Batch.D{r}')
-out.append('import Snake240Prefix')
+    out.append(f'public import Q9.Batch.D{r}')
+out.append('public import Snake240Prefix')
+out.append('\n@[expose] public section')
 out.append(r'''
 /-!
 # Every snake in the nine-dimensional cube has at most 238 edges
@@ -85,6 +87,19 @@ theorem edge238_cancel (G : CubeSubgraph 9) :
 
 /-! ### The certificate holds at every outside vertex -/
 
+theorem batch_all : ∀ r : Nat, 1 ≤ r → r ≤ 9 → batchOK238 r [] r 1 = true
+  | 0, h, _ => absurd h (by decide)
+  | 1, _, _ => b1_root
+  | 2, _, _ => b2_root
+  | 3, _, _ => b3_root
+  | 4, _, _ => b4_root
+  | 5, _, _ => b5_root
+  | 6, _, _ => b6_root
+  | 7, _, _ => b7_root
+  | 8, _, _ => b8_root
+  | 9, _, _ => b9_root
+  | n + 10, _, h => absurd h (by omega)
+
 theorem gap238_at (p : Fin 240 → Fin 9 → Bool) (hp : IsSnake (L := 239) p)
     (x : Fin 9 → Bool) (hx : x ∈ (CubeSubgraph.ofSnake hp (by decide)).Y) :
     let G := CubeSubgraph.ofSnake hp (by decide)
@@ -104,18 +119,7 @@ theorem gap238_at (p : Fin 240 → Fin 9 → Bool) (hp : IsSnake (L := 239) p)
   have ht : 2*(squareCount G x : Int) =
       2*(9-(G.yDeg x : Int))-(G.eps1 x : Int)-(G.yDeg x : Int)*(10-(G.yDeg x : Int))+
       ks (actualProfile G x)-2*(G.rCount x : Int) := by omega
-  have hb : batchOK238 (G.yDeg x) [] (G.yDeg x) 1 = true := by
-    have h1 : 1 ≤ G.yDeg x := hr1
-    interval_cases (G.yDeg x)
-    · exact b1_root
-    · exact b2_root
-    · exact b3_root
-    · exact b4_root
-    · exact b5_root
-    · exact b6_root
-    · exact b7_root
-    · exact b8_root
-    · exact b9_root
+  have hb := batch_all _ hr1 hr9
   exact gap238_of_root_batch _ _ _ _ _ hb (profile_length G x)
     (profile_sorted G hc hs x) he' hq (actual_localOK G hc hs x hx) ht
 

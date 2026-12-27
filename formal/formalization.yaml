@@ -1,0 +1,84 @@
+# Palomar submission metadata (formalization.yaml v0.4).
+version: "v0.4"
+project:
+  name: "Snakes in the nine-dimensional cube have at most 238 edges, and coils at most 240"
+  description: >-
+    We prove in Lean 4 that every induced path (snake) in the nine-dimensional hypercube Q9 has at most 238 edges,
+    and every induced cycle (coil) at most 240 edges. A coil with one vertex removed is a snake, so the coil bound
+    follows from the snake bound. The snake bound excludes a snake with 240 vertices. Around each vertex outside
+    the snake we record its profile: its number of outside neighbours, their degrees, whether it touches an end of
+    the snake, and two local counts. Double counting gives linear inequalities on how often each profile occurs:
+    exact moment identities, an antisymmetric edge balance, the A, G1 and G5 counts and two interval cuts of an
+    earlier 240-edge formalization, and 28 new local claims, each a statement about the cube near one vertex that
+    is proved by a SAT refutation. The SAT refutations are checked inside the Lean kernel by a RUP proof checker
+    whose soundness is proved in Lean, and a Lean proof shows that every clause of each formula holds for the
+    ball around a vertex of an actual snake. An exact integer certificate then shows that the inequalities have
+    no solution: its weighted sum is checked to be non-negative at each of the 31,454 admissible profiles by
+    kernel computation, while the inequalities force the total to be at most -43,008,686. The proof uses only the
+    axioms propext, Classical.choice and Quot.sound. It improves the 239-edge upper bound and does not determine
+    the exact maximum; the best known snake has 191 edges.
+  authors: ["Rayane Ban El Mahdi"]
+  license: "MIT"
+  responsible_maintainers: ["Rayane Ban El Mahdi"]
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C38", "05C35", "03B35"]
+sources:
+  - title: "Snakes in the nine-dimensional cube have at most 238 edges (this proof)"
+    type: original-proof
+    relationship: other
+    location: "https://github.com/rayane-ban/q9-snake-ceiling"
+    note: "The local claims, their SAT encodings, the Lean RUP checker and encoding soundness, the row lemmas and the exact certificate are new."
+  - title: "A 240-edge upper bound for snakes in the nine-dimensional hypercube"
+    authors: ["John Fairfax-Ball"]
+    type: other
+    relationship: background
+    location: "https://github.com/jfairfaxball-348/snake-in-a-box"
+    note: "Its Lean development (Apache-2.0) supplies the profile framework, the moment identities and the A, G1, G5 and interval-cut inequalities, adapted here from 242 to 240 vertices."
+  - title: "Snake-in-the-box s(9), Leaps in Bounds"
+    type: other
+    relationship: background
+    location: "https://leapsinbounds.org/constants/snake-in-the-box-9/"
+    note: "Formal statements UpperBound and CoilUpperBound; the Challenge matches them by Iff.rfl."
+related_formalizations:
+  - id: "https://github.com/jfairfaxball-348/snake-in-a-box"
+    relationship: builds-on
+    note: "Snake240*.lean are Fairfax-Ball's files (Apache-2.0), changed to 240 vertices; see NOTICE.md."
+  - id: "https://github.com/daniel-munro/leaps-in-bounds"
+    relationship: builds-on
+    note: "LeapsInBounds/ holds the statement and shell modules (MIT, Daniel Munro), full notice in LeapsInBounds/UPSTREAM_LICENSE.txt."
+status:
+  scope: "Full Lake build and lake comparator --paranoid run locally with Lean 4.36.0 and Mathlib v4.36.0."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Claude"]
+      framework: "Claude Duet"
+      tool_setup: "Lean 4.36.0, Mathlib v4.36.0, CaDiCaL, drat-trim, exact Python and JavaScript checkers"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "cloud container, 4 cores, 16 GB"
+      prompting_notes: "Directed by the author; the AI assistant wrote the encodings, the Lean code and the checks."
+  notes: "AI-assisted research and formalization directed by the author. No independent human review yet."
+fidelity:
+  divergences: "None: the Challenge states the Leaps in Bounds statements UpperBound 9 238 and CoilUpperBound 9 240 with their definitions unfolded."
+review:
+  status: self-assessed
+  reviewers: []
+  notes: "Machine-checked in the Lean kernel and the bundled external kernels; no independent human review."
+alignment:
+  namespace: Q9Ceiling
+  statements:
+    - source: "snake-in-the-box-9 upper bound 238"
+      lean: Q9Ceiling.snake_9_upper
+      module: Solution
+      status: proved
+    - source: "coil-in-the-box-9 upper bound 240"
+      lean: Q9Ceiling.coil_9_upper
+      module: Solution
+      status: proved
+acknowledgements: "John Fairfax-Ball for the Apache-2.0 Lean framework; Daniel Munro and the Leaps in Bounds contributors; Lean and Mathlib."

@@ -1,0 +1,34 @@
+name = "Q9"
+version = "0.1.0"
+defaultTargets = ["Snake240Profile", "Snake240Prefix"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "LeapsInBounds"
+globs = ["LeapsInBounds.+"]
+
+[[lean_lib]]
+name = "Snake240Arithmetic"
+[[lean_lib]]
+name = "Snake240Shell"
+[[lean_lib]]
+name = "Snake240Moment"
+[[lean_lib]]
+name = "Snake240Sum"
+[[lean_lib]]
+name = "Snake240Prefix"
+[[lean_lib]]
+name = "Snake240Profile"
+
+[[lean_lib]]
+name = "Q9"
+globs = ["Q9.+"]
+
+[[lean_lib]]
+name = "Challenge"
+[[lean_lib]]
+name = "Solution"

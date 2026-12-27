@@ -21,7 +21,12 @@ The repository also contains the intermediate bounds 239, 238 and 237, each chec
 A snake with more vertices contains a snake with exactly the refuted count, so refuting one count refutes all larger ones.
 
 **Status.** Computer-assisted proof, checked by the author with the tools listed below. It has **not** been read by
-an outside expert, is **not** peer reviewed and is **not** formalized in Lean.
+an outside expert and is **not** peer reviewed.
+
+**Lean.** The 238-edge bound, and with it the coil bound c(9) <= 240, is formalized in Lean 4 in `formal/`: the
+theorems `Q9Ceiling.snake_9_upper` and `Q9Ceiling.coil_9_upper` in `formal/Solution.lean` use only the axioms
+`propext`, `Classical.choice` and `Quot.sound`, and are stated as the Leaps in Bounds statements `UpperBound 9 238`
+and `CoilUpperBound 9 240`. See `formal/README.md`. The bounds 237 and 236 are not formalized.
 
 ## The argument in one paragraph
 
@@ -61,8 +66,9 @@ says what the rule says.
 ## What was not checked
 
 - No outside expert has read the argument or the code.
-- No Lean proof. The step from "the SAT formula is UNSAT" to "the rule holds" rests on the encoders being right. That is
-  supported by two separately written encoders and the real-snake test, and argued in `PROOF.md`, but not formally proved.
+- No Lean proof for 237 and 236. There the step from "the SAT formula is UNSAT" to "the rule holds" rests on the
+  encoders being right. That is supported by two separately written encoders and the real-snake test, and argued in
+  `PROOF.md`, but not formally proved. For 238 it is proved in Lean (`formal/`).
 - The same holds for the LP: the profile set and rows are built by code (twice, in Python and JavaScript), following
   the hand derivations in `PROOF.md`.
 - The method stops at 236 here: attempts at 235 did not make the LP infeasible.

@@ -82,7 +82,11 @@ assert yb == far['yb'] < 0, (yb, far['yb'])
 def L(xs): return '[' + ','.join(map(str, xs)) + ']'
 def lprof(p): return f'({p[0]}, {L(p[1])}, {p[2]}, {p[3]}, {p[4]})'
 out = []
-out.append('''import Snake240Arithmetic
+out.append('''module
+
+public import Snake240Arithmetic
+
+@[expose] public section
 
 /-!
 # The exact certificate for 238 edges
@@ -147,7 +151,7 @@ out.append(f'''def gap238 (r : Nat) (K : List Nat) (e q t : Int) : Int :=
     ({y['le:J2,6']})*cut r 2 6 K t + ({y['le:J3,9']})*cut r 3 9 K t +
     {terms}
 ''')
-out.append(open('arith_tail.lean').read())
+out.append(open('arith_tail.lean.in').read())
 open('../Q9/Arith238.lean', 'w').write('\n'.join(out))
 
 # ---- batches ----
@@ -178,6 +182,6 @@ for (r, pre, rem, low) in steps:
 ''')
 for r, ths in files.items():
     with open(f'../Q9/Batch/D{r}.lean', 'w') as f:
-        f.write('import Q9.Arith238\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nnamespace Q9.A238\nopen Snake240\n\n')
+        f.write('module\n\npublic import Q9.Arith238\n\n@[expose] public section\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nnamespace Q9.A238\nopen Snake240\n\n')
         f.write('\n'.join(ths)); f.write('\nend Q9.A238\n')
 print('leaves', len(leaves), 'steps', len(steps))

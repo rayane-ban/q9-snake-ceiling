@@ -52,7 +52,7 @@ def build(certdir, tag, rule, profs, hmax):
 
 def write(path, name, s, ltags, lem, chs):
     with open(path, 'w') as f:
-        f.write('import Q9.EncSound\n\nset_option maxRecDepth 1000000\nset_option maxHeartbeats 0\n\n')
+        f.write('module\n\npublic import Q9.EncSound\n\n@[expose] public section\n\nset_option maxRecDepth 1000000\nset_option maxHeartbeats 0\n\n')
         f.write(f'namespace Q9.Cert.{name}\nopen Q9.Enc Q9.Rup\n\n')
         f.write(f'def spec : Spec := {M.lean_spec(s)}\n\n')
         f.write('noncomputable def tags : List Tag := [\n  ' + ',\n  '.join(ltags) + ']\n\n')
