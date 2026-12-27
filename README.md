@@ -93,6 +93,15 @@ Needs Python 3 with numpy, scipy and python-sat, Node.js, xz, gcc and make. Logs
 
 The searches, encodings and checks were run with the help of an AI assistant (Claude, by Anthropic).
 
+## Licence
+
+Code (scripts, encoders, checkers): MIT, see `LICENSE`. Paper, write-up, data, CNF formulas, proofs and
+certificates: CC BY 4.0, see `LICENSE-CC-BY-4.0.md`.
+
+## Citation
+
+See `CITATION.cff`.
+
 ## Author
 
-Rayane (GitHub: rayane-ban).
+Rayane Ban El Mahdi (GitHub: rayane-ban).

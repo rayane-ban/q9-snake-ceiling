@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Snakes in the 9-cube have at most 236 edges"
+authors:
+  - family-names: "Ban El Mahdi"
+    given-names: "Rayane"
+date-released: 2026-12-27
+repository-code: "https://github.com/rayane-ban/q9-snake-ceiling"
+license: [MIT, CC-BY-4.0]
