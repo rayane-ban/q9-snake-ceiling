@@ -1,7 +1,7 @@
 # No snake in Q9 longer than 236 edges
 
 **Claim.** Every snake (induced path) in the 9-dimensional hypercube Q9 has at most 236 edges, that is at most
-238 vertices: s(9) <= 236. The best published upper bound is 240 (John Fairfax-Ball, December 2026,
+237 vertices: s(9) <= 236. The best published upper bound is 240 (John Fairfax-Ball, December 2026,
 [snake-in-a-box](https://github.com/jfairfaxball-348/snake-in-a-box)); the best known snake has 191 edges.
 
 **Corollary for coils.** Every coil (induced cycle) in Q9 has length at most 238: c(9) <= 238. Removing one vertex

@@ -22,11 +22,11 @@ A snake in the hypercube $Q_n$ is an induced path, and a coil is an induced cycl
 has at most $236$ edges and that every coil in $Q_9$ has length at most $238$, improving the previous upper bounds of
 $240$ and $242$. The proof is computer assisted. Each vertex outside the snake gets a local profile; exact counting
 identities and local rules turn the existence of a long snake into a linear program over the numbers of vertices of
-each profile. Every local rule is a statement about a ball of radius $4$ and is proved by a SAT solver, and the linear
-program is shown to be infeasible by an exact integer Farkas certificate. All $779$ SAT proofs are checked by
-\texttt{drat-trim}, \texttt{lrat-check} and the formally verified checker \texttt{cake\_lpr}; every rule is encoded twice by
-separately written programs; and the certificates are checked by two separately written exact checkers. The bound is
-not formalized in a proof assistant.
+each profile. Every local rule is a statement about the ball of radius $4$ around a vertex and is proved by a SAT solver.
+An exact integer Farkas certificate shows that the linear program is infeasible. We check all $779$ SAT proofs with
+\texttt{drat-trim}, \texttt{lrat-check} and the formally verified checker \texttt{cake\_lpr}, encode every rule a second
+time with separately written code, and check the certificates with two separately written exact checkers. The bound
+has not been formalized in a proof assistant.
 \end{abstract}
 
 \section{Introduction}
@@ -39,7 +39,7 @@ audited but not formalized bound of $239$ \cite{fairfaxball}. For coils, the bes
 registry is $242$ \cite{lib}.
 
 \begin{theorem}\label{thm:main}
-Every snake in $\Q$ has at most $238$ vertices, so $s(9)\le 236$.
+Every snake in $\Q$ has at most $237$ vertices, so $s(9)\le 236$.
 \end{theorem}
 
 \begin{corollary}\label{cor:coil}
@@ -49,13 +49,13 @@ Every coil in $\Q$ has length at most $238$, so $c(9)\le 238$. The same holds fo
 \begin{proof}[Proof of Corollary~\ref{cor:coil}]
 Let $C$ be a coil with $L$ vertices and let $v\in C$. The two cycle neighbours of $v$ are both adjacent to $v$, so they have
 the same parity and are not adjacent. Hence $C\setminus\{v\}$ induces a path with $L-1$ vertices, and
-Theorem~\ref{thm:main} gives $L-1\le 238$. Since $Q_9$ is bipartite, $L$ is even, so $L\le 238$.
+Theorem~\ref{thm:main} gives $L-1\le 237$. Since $Q_9$ is bipartite, $L$ is even, so $L\le 238$.
 \end{proof}
 
-The method is the profile-counting linear program used for the $240$ bound, rebuilt from scratch, with two changes: the
-local rules are all proved by SAT with checked proofs, and new \emph{capacity rules} bound how many neighbours from a
-given set of profiles a vertex of a given profile can have. The parity rule of \cite{fairfaxball} is not used. The method,
-as developed here, does not reach $235$.
+We use the profile-counting linear program behind the $240$ bound, rebuilt from scratch, with two changes. All local
+rules are proved by SAT with checked proofs, and new \emph{capacity rules} bound how many neighbours from a given set of
+profiles a vertex of a given profile can have. We do not use the parity rule of \cite{fairfaxball}. In its present form
+the method does not reach $235$.
 
 \section{Profiles and the linear program}
 Fix a snake with vertex set $S$, $|S|=s$, and let $T=V(\Q)\setminus S$, so $|T|=512-s$. For $x\in T$ let
@@ -111,9 +111,9 @@ $40{,}436$ for odd $s$, after the removal in Lemma~\ref{lem:sat}(a)), and Lemma~
 
 \section{Local rules proved by SAT}
 All rules below are statements about the ball of radius $4$ around a vertex, with the induced-path conditions on $S$
-and at most two endpoints. The SAT encodings add two kinds of clauses lazily: a set of ball vertices spanning at least as
-many edges as vertices cannot lie in $S$, and no whole component of $S$ lies within distance $3$ of the centre (such a
-component has at most $130$ vertices). Each added clause is re-checked by a separate program.
+and at most two endpoints. The SAT encodings add two kinds of clauses lazily. One says that a set of ball vertices spanning at least as many edges
+as vertices cannot lie in $S$. The other says that no whole component of $S$ lies within distance $3$ of the centre (such
+a component has at most $130$ vertices). A separate program re-checks each added clause.
 
 \begin{lemma}\label{lem:sat}
 Let $s>130$.
@@ -130,15 +130,16 @@ $c(k,p)$ neighbours of profile $p$.
 has at most $c(h,P)$ neighbours with profile in $P$.
 \end{enumerate}
 \end{lemma}
-Each rule is the UNSAT answer for its violation at $c+1$. Rule (b) follows from two SAT lemmas: such a vertex has an
+Each rule is proved by showing that the formula for its violation (for (d) and (e), a vertex with $c+1$ such
+neighbours) is unsatisfiable. Rule (b) follows from two SAT lemmas: such a vertex has an
 endpoint at the corner opposite its two $T$-directions, and an endpoint is that corner for at most one such vertex.
 Rules (d) and (e) give linear rows by counting edges from both ends:
 $\sum_{p\in P} n_k(p)\,x_p \le \sum_{r(h)=k} c(h,P)\,x_h$, where a profile $h$ without a computed capacity uses the trivial
-count of its neighbours whose degree occurs in $P$. Rules (a)--(c) replace the corresponding rules of
-\cite{fairfaxball}, which here are re-proved by SAT rather than used as given.
+count of its neighbours whose degree occurs in $P$. Rules (a)--(c) take the place of the corresponding rules of
+\cite{fairfaxball}; here they are proved by SAT instead of being taken as given.
 
 \section{Proof of Theorem~\ref{thm:main}}
-A snake with more than $238$ vertices contains one with exactly $238$, so it suffices to rule out $s=238$. With the rows
+A snake with $238$ or more vertices contains a snake with exactly $238$, so it suffices to rule out $s=238$. With the rows
 of Lemmas~\ref{lem:global} and \ref{lem:sat}, using $17$ star rules and $19$ capacity rules ($501$ capacities below the
 trivial count), the linear program has no solution with $x\ge 0$: integer multipliers $y$, nonnegative on the
 inequalities, satisfy $y^\top A\ge 999$ on every one of the $31{,}454$ profile columns and $y^\top b=-28{,}423{,}996<0$.
@@ -170,9 +171,9 @@ correctness is proved in CakeML \cite{cakelpr}.
 JavaScript), each rebuilding the profile set and rows from the rule list.
 \item No rule is violated by any of $224{,}025$ actual snakes of lengths $186$--$191$ in $\Q$.
 \end{itemize}
-What is not checked: the correspondence between the SAT encodings and the statements of Lemma~\ref{lem:sat}, and
-between the code that builds the linear program and Lemmas~\ref{lem:local} and \ref{lem:global}, rests on the two
-independent implementations and the tests above, not on a formal proof. The result has not been formalized in Lean.
+Two links are not formally checked: that the SAT encodings say what Lemma~\ref{lem:sat} states, and that the code
+building the linear program matches Lemmas~\ref{lem:local} and \ref{lem:global}. For both we rely on the two independent
+implementations and the tests above. The result has not been formalized in Lean.
 
 \section*{Data availability}
 All code, rule sets, formulas, proofs, certificates, logs and a script that re-runs every check are at
