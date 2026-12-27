@@ -48,7 +48,7 @@ related_formalizations:
     relationship: builds-on
     note: "LeapsInBounds/ holds the statement and shell modules (MIT, Daniel Munro), full notice in LeapsInBounds/UPSTREAM_LICENSE.txt."
 status:
-  scope: "Full Lake build and lake comparator --paranoid run locally with Lean 4.36.0 and Mathlib v4.36.0."
+  scope: "Full Lake build with Lean 4.36.0 and Mathlib v4.36.0; lake comparator with con-ron as an external kernel accepts both theorems (about 53 minutes on 4 cores: con-ron about 30, the Lean kernel about 25)."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
