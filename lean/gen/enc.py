@@ -14,26 +14,32 @@ L3 = [u for u in range(512) if POP(u) <= 3]           # 130 vertices, ascending
 PAIRS = [(a, b) for a in range(9) for b in range(a + 1, 9)]   # 36
 
 # ---------------- variable numbering ----------------
-SIZES = [('b', 512), ('ctT', 512 * 10 * 11), ('deg', 512 * 10), ('ctD', 512 * 10 * 10 * 11), ('ep', 512),
-         ('ctE', 512 * 10 * 11), ('q3', 512 * 36), ('q0', 512 * 36), ('ctQ3', 512 * 37 * 38), ('ctQ0', 512 * 37 * 38),
-         ('ctEP', 131 * 4), ('prof', 512 * 16), ('pos', 9), ('ctPos', 10 * 11)]
+SIZES = [('b', 512), ('ctT', 512 * 10 * 11), ('deg', 512 * 10), ('ep', 512), ('ctD', 10 * 10 * 10 * 11),
+         ('ctE', 10 * 10 * 11), ('q3', 10 * 36), ('q0', 10 * 36), ('ctQ3', 10 * 37 * 38), ('ctQ0', 10 * 37 * 38),
+         ('ctEP', 131 * 4), ('prof', 10 * 16), ('pos', 9), ('ctPos', 10 * 11)]
 OFF = {}; _o = 0
 for name, size in SIZES: OFF[name] = _o; _o += size
 NVARS = _o
+
+def ci(y):
+    """Index of a profile centre: 0 for the vertex 0, a+1 for its neighbour 2^a."""
+    if y == 0: return 0
+    assert y & (y - 1) == 0 and y < 512, y
+    return y.bit_length()
 
 def V(name, *f):
     if name == 'b': (u,) = f; return OFF['b'] + u
     if name == 'ctT': w, i, j = f; return OFF['ctT'] + (w * 10 + i) * 11 + j
     if name == 'deg': w, d = f; return OFF['deg'] + w * 10 + d
-    if name == 'ctD': y, d, i, j = f; return OFF['ctD'] + ((y * 10 + d) * 10 + i) * 11 + j
+    if name == 'ctD': y, d, i, j = f; return OFF['ctD'] + ((ci(y) * 10 + d) * 10 + i) * 11 + j
     if name == 'ep': (z,) = f; return OFF['ep'] + z
-    if name == 'ctE': y, i, j = f; return OFF['ctE'] + (y * 10 + i) * 11 + j
-    if name == 'q3': y, k = f; return OFF['q3'] + y * 36 + k
-    if name == 'q0': y, k = f; return OFF['q0'] + y * 36 + k
-    if name == 'ctQ3': y, i, j = f; return OFF['ctQ3'] + (y * 37 + i) * 38 + j
-    if name == 'ctQ0': y, i, j = f; return OFF['ctQ0'] + (y * 37 + i) * 38 + j
+    if name == 'ctE': y, i, j = f; return OFF['ctE'] + (ci(y) * 10 + i) * 11 + j
+    if name == 'q3': y, k = f; return OFF['q3'] + ci(y) * 36 + k
+    if name == 'q0': y, k = f; return OFF['q0'] + ci(y) * 36 + k
+    if name == 'ctQ3': y, i, j = f; return OFF['ctQ3'] + (ci(y) * 37 + i) * 38 + j
+    if name == 'ctQ0': y, i, j = f; return OFF['ctQ0'] + (ci(y) * 37 + i) * 38 + j
     if name == 'ctEP': i, j = f; return OFF['ctEP'] + i * 4 + j
-    if name == 'prof': y, p = f; return OFF['prof'] + y * 16 + p
+    if name == 'prof': y, p = f; return OFF['prof'] + ci(y) * 16 + p
     if name == 'pos': (a,) = f; return OFF['pos'] + a
     if name == 'ctPos': i, j = f; return OFF['ctPos'] + i * 11 + j
     raise KeyError(name)
@@ -108,6 +114,12 @@ def pos_clause(a, pset, c):
 def nbr(u): return [u ^ (1 << i) for i in range(9)]
 def edges_in(Vs):
     S = set(Vs); return sum(1 for v in Vs for w in nbr(v) if w in S) // 2
+def two_core(C):
+    C = set(C)
+    while True:
+        bad = [v for v in C if sum(1 for w in nbr(v) if w in C) < 2]
+        if not bad: return sorted(C)
+        for v in bad: C.discard(v)
 def boundary(C):
     S = set(C); return sorted(set(w for v in C for w in nbr(v)) - S)
 
@@ -153,6 +165,7 @@ class Enc:
         self.add([Ng(V('ctEP', 130, 3))], ['ep2'])
         # profile machinery for centres at radius <= 1
         if rule[0] == 'star': centres = R1[1:]; ys_prof = {y: [rule[2]] for y in centres}
+        elif rule[0] == 'excl': centres = [0]; ys_prof = {0: [rule[1]]}
         else: centres = R1; ys_prof = {y: list(rule[2]) for y in R1[1:]}; ys_prof[0] = [rule[1]]
         mq = max(p[3] for p in profs) + 1; mt = max(p[4] for p in profs) + 1
         for y in centres:
@@ -164,22 +177,23 @@ class Enc:
             self.counter('Q3', y, mq); self.counter('Q0', y, mt)
             for pid in ys_prof[y]:
                 for c in range(30): self.add(prof_clause(y, pid, profs[pid], c), ['prof', y, pid, c])
-        pset = [rule[2]] if rule[0] == 'star' else list(rule[2])
-        for a in range(9):
+        pset = [rule[2]] if rule[0] == 'star' else [] if rule[0] == 'excl' else list(rule[2])
+        for a in range(9 if pset else 0):
             for c in range(2 + len(pset)): self.add(pos_clause(a, pset, c), ['pos', a, c])
-        self.counter('Pos', 0)
+        if pset: self.counter('Pos', 0)
         # assertions
         if rule[0] == 'star':
             k = rule[1]
             self.add([P(V('ctT', 0, 9, k))], ['aT', k]); self.add([Ng(V('ctT', 0, 9, k + 1))], ['aT1', k])
         else:
             self.add([P(V('prof', 0, rule[1]))], ['aH'])
-        self.add([P(V('ctPos', 9, rule[3] + 1))], ['aV'])
+        if rule[0] != 'excl': self.add([P(V('ctPos', 9, rule[3] + 1))], ['aV'])
         # symmetry breaking (justified in Lean by a coordinate permutation): centre T-directions 0..k-1, the
         # counted neighbours in directions 0..c
         k = rule[1] if rule[0] == 'star' else profs[rule[1]][0]
         for i in range(9): self.add([Ng(V('b', 1 << i))] if i < k else [P(V('b', 1 << i))], ['symT', k, i])
-        for a in range(rule[3] + 1): self.add([P(V('pos', a))], ['symP', a])
+        if rule[0] != 'excl':
+            for a in range(rule[3] + 1): self.add([P(V('pos', a))], ['symP', a])
     def cut_for(self, S):
         seen = set()
         for u in sorted(S):
@@ -191,7 +205,9 @@ class Enc:
                 seen.add(z); comp.append(z); st += [w for w in nbr(z) if w in S and w not in seen]
             comp.sort()
             if edges_in(comp) >= len(comp):
-                return [Ng(V('b', v)) for v in comp], ['cyc', comp]
+                core = two_core(comp)
+                assert core and len(core) < 240
+                return [Ng(V('b', v)) for v in core], ['core', core]
             if all(POP(z) <= 3 for z in comp):
                 return [Ng(V('b', v)) for v in comp] + [P(V('b', w)) for w in boundary(comp)], ['long', comp]
         return None

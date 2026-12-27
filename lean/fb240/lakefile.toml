@@ -23,3 +23,7 @@ name = "Snake240Sum"
 name = "Snake240Prefix"
 [[lean_lib]]
 name = "Snake240Profile"
+
+[[lean_lib]]
+name = "Q9"
+globs = ["Q9.+"]

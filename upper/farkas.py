@@ -4,7 +4,7 @@ Finds multipliers y (free on equalities, >= 0 on inequalities) with y.A >= 0 on 
 rounds them to integers, and re-checks both conditions in exact integer arithmetic over all profiles.
 Writes farkas_<s>.json. Usage: farkas.py s rules.json"""
 HERE = __import__('os').path.dirname(__import__('os').path.abspath(__file__))
-import sys, json
+import sys, json, os
 from fractions import Fraction
 import numpy as np
 from scipy.optimize import linprog
