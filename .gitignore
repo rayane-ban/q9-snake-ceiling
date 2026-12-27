@@ -6,3 +6,5 @@ tools/cake_lpr/
 paper/*.aux
 paper/*.log
 paper/*.out
+lean/build/
+lean/.lake/
